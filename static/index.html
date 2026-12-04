@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinShield AI</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 55 13v17c0 14-10 23-23 29C19 53 9 44 9 30V13Z' fill='%237354ed'/%3E%3Cpath d='m28 16 16 15-16 15 5-15z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f1f8;--panel:#fff;--ink:#1c1733;--mute:#6b6585;--line:#e3dff0;--brand:#4a2fbd;--brand2:#e8e2ff;
+--low:#178a5b;--lowbg:#dcf5e9;--med:#b86e00;--medbg:#fff0d1;--high:#c62a3e;--highbg:#fde1e5;
+--font:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#120f22;--panel:#1b1731;--ink:#efecff;--mute:#9b94b8;--line:#2e2850;--brand:#9d8cff;--brand2:#2a2252;
+--lowbg:#12382b;--medbg:#3c2d0c;--highbg:#44141d;--low:#4fd49b;--med:#f3b04a;--high:#ff7a8d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px clamp(16px,4vw,48px);flex-wrap:wrap}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}h1 small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
+.pill{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 14px;font-size:13px;color:var(--mute)}
+.pill b{color:var(--ink)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--low);margin-right:6px}.dot.off{background:var(--high)}
+main{padding:0 clamp(16px,4vw,48px) 48px;max-width:1280px;margin:auto}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border:1px solid var(--line);border-radius:18px;margin-bottom:20px}
+.strip div{padding:18px 22px;border-right:1px solid var(--line)}.strip div:last-child{border:0}
+.strip span{font-size:13px;color:var(--mute)}.strip b{display:block;font-size:30px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:20px;align-items:start}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+h2{font-size:16px;margin:0 0 14px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px}
+button:hover{border-color:var(--brand)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brand);outline-offset:1px}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+@media(prefers-color-scheme:dark){button.primary{color:#120f22}}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-size:13px;color:var(--mute)}
+input,select{width:100%;margin-top:4px;font:inherit;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.full{grid-column:1/-1}.checks{display:flex;gap:14px;flex-wrap:wrap}.checks label{display:flex;gap:6px;align-items:center;color:var(--ink)}.checks input{width:auto;margin:0}
+.result{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:center}
+.gauge{position:relative;text-align:center}.gauge svg{width:100%}.gauge .num{position:absolute;left:0;right:0;bottom:6px;font-size:34px;font-weight:700;letter-spacing:-.02em}
+.badge{display:inline-block;padding:3px 12px;border-radius:99px;font-size:13px;font-weight:600}
+.low{background:var(--lowbg);color:var(--low)}.medium{background:var(--medbg);color:var(--med)}.high{background:var(--highbg);color:var(--high)}
+ul.why{margin:10px 0 0;padding-left:18px}ul.why li{margin:3px 0}.muted{color:var(--mute)}
+.empty{color:var(--mute);padding:24px 0}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line);margin:14px 0 6px}.bar i{display:block}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:13px;font-weight:500;color:var(--mute);padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}tr.new td{animation:flash 1.4s}
+@keyframes flash{from{background:var(--brand2)}to{background:transparent}}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.stack{display:grid;gap:20px}#err{color:var(--high);margin-top:10px;min-height:1.4em}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.strip{grid-template-columns:1fr 1fr}.strip div:nth-child(2){border-right:0}.strip div:nth-child(-n+2){border-bottom:1px solid var(--line)}.result{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){tr.new td{animation:none}}
+
+.brand-lockup{display:flex;align-items:center;gap:11px;color:var(--ink);white-space:nowrap}
+.brand-mark{flex:none;display:block;filter:drop-shadow(0 3px 9px rgba(139,111,255,.25))}
+.brand-copy{display:flex;flex-direction:column;line-height:1.12}
+.brand-name{font-size:25px;font-weight:800;letter-spacing:-.045em}
+.brand-name strong{color:var(--brand)}
+.brand-caption{font-size:9px;font-weight:650;letter-spacing:.13em;color:var(--mute);margin-top:5px}
+
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:20px}
+.dashboard-brand{margin-left:auto;flex:none}
+.dashboard-brand .brand-mark{width:46px;height:46px}
+.dashboard-brand .brand-name{font-size:22px}
+@media(max-width:900px){.dashboard-brand{order:-1;margin-left:0}header{position:static}}
+
+/* FinShield operations console */
+:root{--bg:#0b1020;--panel:#121a2d;--ink:#edf1ff;--mute:#9caac6;--line:#29354e;--brand:#a697ff;--brand2:#29244f;--low:#43dbac;--med:#f5bd61;--high:#ff7793;--lowbg:#13372f;--medbg:#3c301d;--highbg:#411f32;--font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+body{background:radial-gradient(ellipse at 80% 0%,#241e42 0%,transparent 48%),var(--bg);font-size:14px}header{margin-left:218px;padding:18px 30px;background:#0d1324ed;backdrop-filter:blur(16px);margin-bottom:0;gap:12px}header h1{font-size:19px}header h1 small{font-size:12px}.dashboard-brand{margin-left:0}.dashboard-brand .brand-name{font-size:19px}.dashboard-brand .brand-mark{width:40px;height:40px} .pill{font-size:11px;padding:6px 10px}header button{font-size:12px}header>div:nth-child(2){margin-left:auto}.sidebar{position:fixed;inset:0 auto 0 0;width:218px;background:#0e1526;border-right:1px solid var(--line);padding:27px 16px;z-index:20;display:flex;flex-direction:column}.side-logo{font-size:20px;font-weight:800;letter-spacing:-.05em;padding:0 10px 30px}.side-logo em{color:var(--brand);font-style:normal}.nav-label,.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:750}.nav-label{padding:16px 12px 8px}.sidebar a{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--mute);padding:12px;border-radius:9px;margin:3px 0}.sidebar a:hover,.sidebar a.active{background:#282445;color:#e5ddff}.sidebar a span{font-size:17px;width:20px;text-align:center}.side-foot{margin-top:auto;padding:14px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}main{margin-left:218px;max-width:none;padding:27px 30px 40px;scroll-behavior:smooth}.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:23px}.hero h2{font-size:30px;letter-spacing:-.045em;margin:4px 0}.hero p{margin:0;color:var(--mute)}.live{font-size:12px;color:var(--low);display:flex;align-items:center;gap:7px}.live i{width:7px;height:7px;background:currentColor;border-radius:50%;box-shadow:0 0 12px currentColor}.strip{gap:14px;background:none;border:0;border-radius:0;margin-bottom:18px}.strip div,.strip div:last-child{position:relative;background:linear-gradient(145deg,#1a2339,#121a2d);border:1px solid var(--line);border-radius:15px;padding:16px 18px;overflow:hidden}.strip div::after{content:attr(data-icon);position:absolute;right:16px;top:15px;font-size:19px;color:var(--brand);background:#29264b;padding:4px 9px;border-radius:8px}.strip div:nth-child(2)::after{color:var(--high);background:#382238}.strip b{font-size:33px;margin:6px 0 1px}.strip small{color:var(--mute);font-size:11px}.grid{grid-template-columns:minmax(315px, .85fr) minmax(0,1.3fr);gap:16px}.stack{gap:16px}section{border-radius:16px;padding:20px;background:linear-gradient(145deg,#151e32,#11192b);box-shadow:0 8px 26px #070b1528;scroll-margin-top:100px}section h2{font-size:17px;letter-spacing:-.025em}.section-meta{color:var(--mute);font-size:12px;margin:-8px 0 16px}.presets button{font-size:11px;padding:8px 10px;border-color:#3c3b65;color:#d1c7ff}.presets button:hover{background:#302950}input,select{background:#0d1426;border-radius:8px}input[type=checkbox]{accent-color:var(--brand)}button{transition:background .18s,border-color .18s,transform .18s}button:hover{transform:translateY(-1px);background:#242d45}button.primary{background:linear-gradient(100deg,#8a76f4,#b0a0ff);color:#100c26;border:0;padding:12px;box-shadow:0 6px 18px #7964eb30}button:disabled{opacity:.55;cursor:wait;transform:none}.result{grid-template-columns:minmax(125px,190px) 1fr;gap:17px}.empty-state{min-height:135px;display:flex;align-items:center;gap:20px}.empty-orbit{flex:none;width:105px;height:105px;border:9px solid #29354e;border-top-color:#8270e6;border-radius:50%;display:grid;place-items:center;color:var(--brand);font-size:28px}.empty-state b{display:block;color:var(--ink);margin-bottom:4px}.analytics{display:grid;grid-template-columns:1fr 1.2fr;gap:18px;align-items:center}.donut{width:115px;height:115px;border-radius:50%;background:var(--line);display:grid;place-items:center;margin:auto}.donut>div{width:84px;height:84px;border-radius:50%;background:#141d31;display:grid;place-content:center;text-align:center}.donut b{font-size:24px}.donut small{font-size:10px;color:var(--mute)}.risk-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin:9px 0;color:var(--mute)}.risk-row b{color:var(--ink)}.risk-row i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}.bar{height:6px}.chart{height:92px;display:flex;align-items:end;gap:5px;padding-top:10px;border-bottom:1px solid var(--line)}.chart i{flex:1;min-width:3px;border-radius:4px 4px 0 0;opacity:.85}.chart-empty{margin:auto;color:var(--mute);font-size:12px}.chart-label{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-top:6px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar input[type=search]{width:170px;margin:0;font-size:12px}.export{display:inline-block;text-decoration:none;color:var(--ink);background:#252d46;border:1px solid var(--line);padding:8px 12px;border-radius:8px;font-size:12px}.tablewrap{margin-top:10px}th{background:#11192b;text-transform:uppercase;font-size:10px;letter-spacing:.08em}td{font-size:12px}.review{padding:4px 7px;font-size:11px}.reviewed{font-size:11px;color:var(--mute)}.status-note{font-size:11px;color:var(--mute);margin-top:8px}.status-note.error{color:var(--high)}#err:empty{display:none}
+@media(max-width:1150px){.sidebar{width:175px}header,main{margin-left:175px}header{padding:15px 20px}main{padding:22px 20px}.dashboard-brand .brand-caption{display:none}.dashboard-brand .brand-name{font-size:16px}.grid{grid-template-columns:1fr}.stack{grid-template-columns:1fr 1fr}.stack section:first-child{grid-column:1/-1}}@media(max-width:760px){.sidebar{position:static;width:auto;display:flex;flex-direction:row;overflow:auto;padding:8px}.sidebar .side-logo,.sidebar .nav-label,.sidebar .side-foot{display:none}.sidebar a{white-space:nowrap;font-size:12px}header,main{margin-left:0}header{position:static}main{padding:18px 12px}.strip{grid-template-columns:1fr 1fr}.stack{grid-template-columns:1fr}.hero h2{font-size:24px}.hero{align-items:start;flex-direction:column}.strip div:nth-child(2){border:1px solid var(--line)}.result{grid-template-columns:1fr}.gauge{max-width:190px;margin:auto}.dashboard-brand{order:-1}.toolbar input[type=search]{width:130px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body><aside class="sidebar" aria-label="Dashboard navigation"><div class="side-logo">◈ FinShield <em>AI</em></div><div class="nav-label">Workspace</div><a class="active" href="#overview"><span>▦</span>Overview</a><a href="#scanner"><span>◎</span>Payment scanner</a><a href="#analytics"><span>◔</span>Risk analytics</a><a href="#activity"><span>≡</span>Transactions</a><div class="nav-label">Data</div><a href="/api/export"><span>↓</span>Export CSV</a><div class="side-foot"><div class="eyebrow">Environment</div>Local research prototype<br>UPI risk assessment</div></aside>
+<header>
+  <h1>Fraud monitoring dashboard<small>Score a payment, see why it was flagged, review recent activity</small></h1>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <div class="pill"><span class="dot off" id="dot"></span><b id="model">Checking model…</b></div>
+    <div class="pill">Signed in as <b id="me">…</b></div>
+    <button type="button" id="logout">Sign out</button>
+  </div>
+  <div class="dashboard-brand"><div class="brand-lockup" aria-label="FinShield AI — UPI Fraud Detection"><svg class="brand-mark" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="shield-gradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9a5ff"/><stop offset="1" stop-color="#7354ed"/></linearGradient></defs><path d="M32 5 55 13v17c0 14-10 23-23 29C19 53 9 44 9 30V13Z" fill="#8c74ff" fill-opacity=".12" stroke="url(#shield-gradient)" stroke-width="3.5" stroke-linejoin="round"/><path d="m29 16 15 15-15 15 4-15z" fill="url(#shield-gradient)"/><path d="m22 20 10 11-10 11 3-11z" fill="currentColor"/><path d="M7 40c-6 10 11 11 28 3 15-7 27-17 23-22" fill="none" stroke="url(#shield-gradient)" stroke-width="2.5" stroke-linecap="round"/></svg><div class="brand-copy"><span class="brand-name">FinShield <strong>AI</strong></span><span class="brand-caption">UPI FRAUD DETECTION</span></div></div></div>
+</header>
+<main id="overview"><div class="hero"><div><div class="eyebrow">Security operations / Overview</div><h2>Transaction intelligence</h2><p>Monitor activity, evaluate risk and review suspicious payments.</p></div><div class="live" id="connection"><i></i> Connecting to local server</div></div>
+  <div class="strip" aria-live="polite">
+    <div data-icon="↗"><span>Payments scored</span><b id="s-total">0</b><small>All recorded assessments</small></div>
+    <div data-icon="!"><span>Flagged</span><b id="s-flag">0</b><small>Requires manual review</small></div>
+    <div data-icon="%"><span>Flag rate</span><b id="s-rate">0%</b><small>Share above threshold</small></div>
+    <div data-icon="◎"><span>Average risk</span><b id="s-avg">0%</b><small>Mean model probability</small></div>
+  </div>
+  <div class="grid">
+    <section id="scanner">
+      <div class="eyebrow">01 / Assessment</div><h2>Payment scanner</h2><p class="section-meta">Enter transaction details or choose a demo scenario.</p>
+      <div class="presets">
+        <button type="button" data-p="normal">Everyday payment</button>
+        <button type="button" data-p="scam">3 AM transfer to a new payee</button>
+        <button type="button" data-p="collect">Collect request</button>
+      </div>
+      <form id="f">
+        <label>Amount (₹)<input id="amount" type="number" min="1" step="any" required value="500"></label>
+        <label>User's usual payment (₹)<input id="typical" type="number" min="1" step="any" value="600"></label>
+        <label>Hour of day (0–23)<input id="hour" type="number" min="0" max="23" value="12"></label>
+        <label>Payment type<select id="type"><option value="p2p">Person to person</option><option value="merchant">Merchant</option><option value="collect_request">Collect request</option><option value="qr_scan">QR scan</option></select></label>
+        <label class="full">Payments in the last hour<input id="n1" type="number" min="0" value="0"></label>
+        <div class="full checks">
+          <label><input type="checkbox" id="np"> New payee</label>
+          <label><input type="checkbox" id="nd"> New device</label>
+          <label><input type="checkbox" id="nc"> New city</label>
+        </div>
+        <button class="primary full" type="submit">Score payment</button>
+        <button class="full" type="button" id="demo">Send 12 sample payments</button>
+      </form>
+      <div id="err" role="alert"></div>
+    </section>
+    <div class="stack">
+      <section>
+        <div class="eyebrow">02 / Model output</div><h2>Risk assessment</h2>
+        <div id="result"><div class="empty empty-state"><div class="empty-orbit" aria-hidden="true">◎</div><div><b>Awaiting transaction</b>Submit a payment to reveal its risk score and contributing indicators.</div></div></div>
+      </section>
+      <section id="analytics"><div class="eyebrow">03 / Portfolio</div><h2>Risk distribution</h2><div class="analytics"><div class="donut" id="donut"><div><b id="donut-total">0</b><small>Payments</small></div></div><div><div class="risk-row"><span><i style="background:var(--low)"></i>Low risk</span><b id="count-low">0</b></div><div class="risk-row"><span><i style="background:var(--med)"></i>Medium risk</span><b id="count-medium">0</b></div><div class="risk-row"><span><i style="background:var(--high)"></i>High risk</span><b id="count-high">0</b></div></div></div><div class="bar" id="bar"></div><div class="muted status-note" id="legend">No payments scored yet.</div></section><section><div class="eyebrow">04 / Recent activity</div><h2>Risk score trend</h2><p class="section-meta">Most recent 20 recorded payments · 0–100%</p><div id="trend" class="chart" role="img" aria-label="No payments yet"><span class="chart-empty">No payments scored yet</span></div><div class="chart-label"><span>Older</span><span>Newest</span></div></section>
+    </div>
+  </div>
+  <section id="activity" style="margin-top:18px">
+    <div class="head"><div><div class="eyebrow">05 / Investigation</div><h2 style="margin:0">Transaction activity</h2></div><div class="toolbar"><input id="search" type="search" placeholder="Search recent payments" aria-label="Search recent payments"><a class="export" href="/api/export">↓ Export CSV</a>
+      <label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="only" style="width:auto;margin:0"> Flagged only</label></div></div><p class="status-note" id="table-note">Showing up to 50 recent payments. Review labels are saved to the database.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Time</th><th>Amount</th><th>Type</th><th>Risk</th><th>Probability</th><th>Why</th><th>Review</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="7" class="empty">Nothing here yet.</td></tr></tbody>
+    </table></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const inr = n => "₹" + Number(n).toLocaleString("en-IN", {maximumFractionDigits: 0});
+const pct = n => (n * 100).toFixed(n < .1 && n > 0 ? 1 : 0) + "%";
+const TYPE = {p2p:"Person to person", merchant:"Merchant", collect_request:"Collect request", qr_scan:"QR scan"};
+const PRESETS = {
+  normal:{amount:500,typical:600,hour:12,type:"merchant",n1:0,np:0,nd:0,nc:0},
+  scam:{amount:24000,typical:600,hour:3,type:"p2p",n1:3,np:1,nd:1,nc:1},
+  collect:{amount:4500,typical:700,hour:22,type:"collect_request",n1:1,np:1,nd:0,nc:0}};
+let newId = 0, cachedRows = [], busy = false;
+
+function fill(p){ $("amount").value=p.amount; $("typical").value=p.typical; $("hour").value=p.hour; $("type").value=p.type;
+  $("n1").value=p.n1; $("np").checked=!!p.np; $("nd").checked=!!p.nd; $("nc").checked=!!p.nc; }
+function payload(){ return {amount:+$("amount").value, typical_amount:+$("typical").value || +$("amount").value, hour:+$("hour").value,
+  txn_type:$("type").value, txns_last_hour:+$("n1").value||0, is_new_payee:$("np").checked, is_new_device:$("nd").checked, is_new_city:$("nc").checked}; }
+
+async function send(p){
+  const r = await fetch("/api/score",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)});
+  if(r.status===401){ location.href="/login"; throw new Error("Session expired. Sign in again."); }
+  const j = await r.json(); if(!r.ok) throw new Error(j.error || "Scoring failed"); return j;
+}
+function gauge(prob, risk){
+  const L = 251.3, col = `var(--${risk})`, fill = Math.max(prob, .01) * L;
+  return `<div class="gauge"><svg viewBox="0 0 200 110" role="img" aria-label="Fraud probability ${pct(prob)}">
+  <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/>
+  <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="${col}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${fill} ${L}"/></svg>
+  <div class="num">${pct(prob)}</div></div>`;
+}
+function show(r){
+  const verdict = r.flagged ? "Hold this payment and review it." : r.risk === "medium" ? "Monitor this payment for unusual activity." : "Low risk — review if needed.";
+  const why = r.reasons.length ? `<ul class="why">${r.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted">Nothing unusual about this payment.</p>`;
+  $("result").innerHTML = `<div class="result">${gauge(r.probability, r.risk)}<div>
+    <span class="badge ${r.risk}">${r.risk[0].toUpperCase()+r.risk.slice(1)} risk</span>
+    <p style="margin:8px 0 0"><b>${verdict}</b></p>${why}
+    <p class="muted" style="font-size:13px;margin:10px 0 0">Flag threshold ${pct(r.threshold)} · ${esc(r.model)}</p></div></div>`;
+}
+function renderRows(){const q=$("search").value.trim().toLowerCase(); const t=cachedRows.filter(x=>[x.amount,TYPE[x.txn_type],x.risk,pct(x.prob),...(x.reasons||[])].join(" ").toLowerCase().includes(q));
+    $("rows").innerHTML = t.length ? t.map(x=>`<tr class="${x.id>newId&&newId?'new':''}"><td>${esc(x.ts.slice(11))}</td><td>${inr(x.amount)}</td>
+      <td>${TYPE[x.txn_type]||esc(x.txn_type)}</td><td><span class="badge ${x.risk}">${x.risk}</span></td><td>${pct(x.prob)}</td>
+      <td class="muted">${x.reasons.length?esc(x.reasons.slice(0,2).join("; ")):"—"}</td><td>${x.is_fraud==null?`<button class="review" data-review="${Number(x.id)}" data-fraud="1">Fraud</button> <button class="review" data-review="${Number(x.id)}" data-fraud="0">Legit</button>`:`<span class="reviewed">${x.is_fraud?"Confirmed fraud":"Confirmed legit"}</span>`}</td></tr>`).join("")
+      : `<tr><td colspan="7" class="empty">${$("only").checked?"No flagged payments yet.":"No matching payments."}</td></tr>`;
+ }
+$("search").addEventListener("input",renderRows);
+$("rows").addEventListener("click",async e=>{const b=e.target.closest("[data-review]");if(!b)return; if(!confirm("Save this manual review label?"))return; b.disabled=true;try{const r=await fetch("/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:Number(b.dataset.review),is_fraud:b.dataset.fraud==="1"})});if(!r.ok)throw new Error("Could not save review");await refresh();}catch(e){$("table-note").textContent=e.message;b.disabled=false;}});
+document.querySelectorAll('.sidebar a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.sidebar a').forEach(x=>x.classList.remove('active'));a.classList.add('active');}));
+function setBusy(v){busy=v;document.querySelectorAll('#f button,[data-p]').forEach(b=>b.disabled=v);}
+
+async function refresh(){
+  try{
+    const [rs, rt, ra] = await Promise.all([fetch("/api/stats"), fetch("/api/transactions?limit=50"+($("only").checked?"&flagged=1":"")),fetch("/api/transactions?limit=20")]);
+    if(rs.status===401 || rt.status===401){ location.href="/login"; return; }
+    if(!rs.ok||!rt.ok||!ra.ok) throw new Error("Refresh failed"); const [s, t, all] = await Promise.all([rs.json(), rt.json(),ra.json()]);
+    $("s-total").textContent=s.total.toLocaleString("en-IN"); $("s-flag").textContent=s.flagged.toLocaleString("en-IN");
+    $("s-rate").textContent=pct(s.flag_rate); $("s-avg").textContent=pct(s.avg_probability);
+    const L=s.levels, tot=s.total||1;
+    $("bar").innerHTML = ["low","medium","high"].map(k=>`<i style="width:${L[k]/tot*100}%;background:var(--${k})"></i>`).join("");
+    $("legend").textContent = s.total ? `${L.low} low · ${L.medium} medium · ${L.high} high` : "No payments scored yet.";
+    cachedRows=t; renderRows();
+    const low=L.low/tot*100, med=L.medium/tot*100;
+    $("donut").style.background=s.total?`conic-gradient(var(--low) 0 ${low}%,var(--med) ${low}% ${low+med}%,var(--high) ${low+med}% 100%)`:"var(--line)";
+    $("donut-total").textContent=s.total; ["low","medium","high"].forEach(k=>$("count-"+k).textContent=L[k]);
+    const recent=all.slice(0,20).reverse(); $("trend").innerHTML=recent.length?recent.map(x=>`<i title="${esc(TYPE[x.txn_type]||x.txn_type)}: ${pct(x.prob)}" style="height:${Math.max(2,Math.min(100,x.prob*100))}%;background:var(--${['low','medium','high'].includes(x.risk)?x.risk:'low'})"></i>`).join(""):'<span class="chart-empty">No payments scored yet</span>'; $("trend").setAttribute("aria-label",recent.length?recent.map(x=>pct(x.prob)).join(", "):"No payments yet");
+    $("connection").innerHTML='<i></i> Live · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); $("connection").style.color="var(--low)";
+    if(t.length) newId = Math.max(newId, t[0].id);
+  }catch(e){ $("connection").textContent="Connection unavailable"; $("connection").style.color="var(--high)"; }
+}
+async function health(){
+  try{ const h = await fetch("/api/health").then(r=>r.json());
+    $("dot").className = "dot" + (h.status==="ok"?"":" off");
+    $("model").textContent = h.status==="ok" ? h.model : "No model. Run: python -m src.train"; }catch(e){ $("model").textContent="Server not reachable"; }
+}
+$("f").addEventListener("submit", async e=>{ e.preventDefault(); if(busy)return;setBusy(true); $("err").textContent="";
+  try{ show(await send(payload())); refresh(); }catch(x){ $("err").textContent = x.message; } finally{setBusy(false);} });
+document.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{ fill(PRESETS[b.dataset.p]); $("f").requestSubmit(); }));
+$("only").addEventListener("change", refresh);
+$("demo").addEventListener("click", async ()=>{ if(busy)return;setBusy(true); $("err").textContent="";
+  const rnd=(a,b)=>a+Math.random()*(b-a), types=["p2p","merchant","collect_request","qr_scan"];
+  try{ for(let i=0;i<12;i++){ const bad=Math.random()<.3, typical=Math.round(rnd(200,1500));
+    await send({amount:Math.round(typical*(bad?rnd(6,30):rnd(.5,1.8))), typical_amount:typical, hour:bad?Math.floor(rnd(0,5)):Math.floor(rnd(8,22)),
+      txn_type:bad?types[2+Math.floor(rnd(0,2))]:types[Math.floor(rnd(0,2))], txns_last_hour:bad?Math.floor(rnd(1,4)):0,
+      is_new_payee:bad||Math.random()<.1, is_new_device:bad&&Math.random()<.7, is_new_city:bad&&Math.random()<.6}); }
+    refresh(); }catch(x){ $("err").textContent = x.message; } finally{setBusy(false);} });
+$("logout").addEventListener("click", async ()=>{ try{ await fetch("/api/logout",{method:"POST"}); }finally{ location.href="/login"; } });
+fetch("/api/me").then(r=>r.ok?r.json():null).then(j=>{ if(j) $("me").textContent=j.account_id; }).catch(()=>{});
+health(); refresh(); setInterval(refresh, 8000);
+</script>
+</body>
+</html>
