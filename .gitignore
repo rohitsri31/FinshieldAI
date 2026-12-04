@@ -5,3 +5,6 @@ venv/
 .env
 .DS_Store
 .vscode/
+
+data/app.db
+data/.secret_key
